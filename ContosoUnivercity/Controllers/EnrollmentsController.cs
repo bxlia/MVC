@@ -15,7 +15,7 @@ public class EnrollmentsController : Controller
     // GET: ENROLLMENTS
     public async Task<IActionResult> Index()    
     {
-        return View(await _context.Enrollment.ToListAsync());
+        return View(await _context.Enrollments.ToListAsync());
     }
 
     // GET: ENROLLMENTS/Details/5
@@ -26,7 +26,7 @@ public class EnrollmentsController : Controller
             return NotFound();
         }
 
-        var enrollment = await _context.Enrollment
+        var enrollment = await _context.Enrollments
             .FirstOrDefaultAsync(m => m.EnrollmentID == enrollmentid);
         if (enrollment == null)
         {
@@ -47,7 +47,7 @@ public class EnrollmentsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("EnrollmentID,CourseID,StudentID,Grade,Course,Student")] Enrollment enrollment)
+    public async Task<IActionResult> Create([Bind("EnrollmentID,CourseID,StudentID,Grade,Courses,Students")] Enrollment enrollment)
     {
         if (ModelState.IsValid)
         {
@@ -66,7 +66,7 @@ public class EnrollmentsController : Controller
             return NotFound();
         }
 
-        var enrollment = await _context.Enrollment.FindAsync(enrollmentid);
+        var enrollment = await _context.Enrollments.FindAsync(enrollmentid);
         if (enrollment == null)
         {
             return NotFound();
@@ -79,7 +79,7 @@ public class EnrollmentsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? enrollmentid, [Bind("EnrollmentID,CourseID,StudentID,Grade,Course,Student")] Enrollment enrollment)
+    public async Task<IActionResult> Edit(int? enrollmentid, [Bind("EnrollmentID,CourseID,StudentID,Grade,Courses,Students")] Enrollment enrollment)
     {
         if (enrollmentid != enrollment.EnrollmentID)
         {
@@ -117,7 +117,7 @@ public class EnrollmentsController : Controller
             return NotFound();
         }
 
-        var enrollment = await _context.Enrollment
+        var enrollment = await _context.Enrollments
             .FirstOrDefaultAsync(m => m.EnrollmentID == enrollmentid);
         if (enrollment == null)
         {
@@ -132,10 +132,10 @@ public class EnrollmentsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int? enrollmentid)
     {
-        var enrollment = await _context.Enrollment.FindAsync(enrollmentid);
+        var enrollment = await _context.Enrollments.FindAsync(enrollmentid);
         if (enrollment != null)
         {
-            _context.Enrollment.Remove(enrollment);
+            _context.Enrollments.Remove(enrollment);
         }
 
         await _context.SaveChangesAsync();
@@ -144,6 +144,6 @@ public class EnrollmentsController : Controller
 
     private bool EnrollmentExists(int? enrollmentid)
     {
-        return _context.Enrollment.Any(e => e.EnrollmentID == enrollmentid);
+        return _context.Enrollments.Any(e => e.EnrollmentID == enrollmentid);
     }
 }

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Internal;
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("ContosoUnivercityContext") ?? throw new InvalidOperationException("Connection string 'ContosoUnivercityContext' not found.");
 
@@ -29,5 +30,23 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
-
+CreateDBifNotExists(app);
 app.Run();
+
+static void CreateDBifNotExists(IHost host)
+{
+    using (IServiceScope scope = host.Services.CreateScope())
+    {
+        IServiceProvider provider = scope.ServiceProvider;
+        try
+        {
+            ContosoUnivercityContext context = provider.GetRequiredService<ContosoUnivercityContext>();
+            ContosoUniversity.Data.DbInitializer.Initialize(context);
+        }
+        catch(Exception ex)
+        {
+            ILogger<Program> logger = provider.GetRequiredService<ILogger<Program>>();
+            logger.LogError(ex, "DB creation failed.");
+        }
+    }
+}
