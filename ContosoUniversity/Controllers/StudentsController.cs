@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ContosoUniversity.Models;
+using ContosoUniversity;
 
 public class StudentsController : Controller
 {
@@ -13,12 +14,17 @@ public class StudentsController : Controller
     }
 
     // GET: STUDENTS
-    public async Task<IActionResult> Index(string sortOrder, string searchString)    
+    public async Task<IActionResult> Index(string sortOrder, string searchString, string currentFilter, int? pageNumber)    
     {
+        ViewData["CurrentSort"] = sortOrder;
         ViewData["NameSortParam"] = string.IsNullOrEmpty(sortOrder) ? "name_desc" : "";
 		ViewData["DateSortParam"] = sortOrder == "date_asc" ? "date_desc" : "date_asc";
 		ViewData["CurrentFilter"] = searchString;
-        IQueryable<Student> students = from student in _context.Students select student;
+
+        if (searchString != null) pageNumber = 1;
+        else searchString = currentFilter;
+
+            IQueryable<Student> students = from student in _context.Students select student;
         if(!String.IsNullOrEmpty(searchString) ) 
             students = students.Where(s => s.LastName.Contains(searchString) || s.FirstName.Contains(searchString));
         
@@ -29,7 +35,9 @@ public class StudentsController : Controller
             case "name_desc": students = students.OrderByDescending(s => s.LastName); break;
             case "date_desc": students = students.OrderByDescending(s => s.EnrollmentDate); break;
         }
-        return View(await students.AsNoTracking().ToListAsync());
+        int pageSize = 5;
+        return View(await PaginatedList<Student>.CreateAsync(students.AsNoTracking(), pageNumber ?? 1, pageSize));
+        //return View(await students.AsNoTracking().ToListAsync());
 		//return View(await _context.Students.ToListAsync());
     }
 
