@@ -1,6 +1,6 @@
-﻿#define DB_INIT_1
-#if DB_INIT_1
+﻿#define DB_INIT_2
 using ContosoUniversity.Models;
+#if DB_INIT_1
 
 namespace ContosoUniversity.Data
 {

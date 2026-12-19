@@ -1,11 +1,32 @@
-﻿namespace ContosoUniversity.Models
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace ContosoUniversity.Models
 {
 	public class Student
 	{
 		public int ID { get; set; }
+		[Required]
+		[Display(Name = "Фамилия")]
+		[StringLength(50)]
+		[RegularExpression(@"^[A-ZА-Я]+[a-zа-я]*$")]
 		public string LastName { get; set; }
+		[Required]
+		[Display(Name = "Имя")]
+		[StringLength(50)]
+		[RegularExpression(@"^[A-ZА-Я]+[a-zа-я]*$")]
 		public string FirstName { get; set; }
+		[Required]
+		[Display(Name = "Дата поступления")]
+		[DataType(DataType.Date)]
+		[DisplayFormat(DataFormatString = "{0:yyyy-MM-dd}", ApplyFormatInEditMode = true)]
 		public DateTime EnrollmentDate { get; set; } //Дата поступления
+
+		//Calculated properties:
+		[Display(Name = "Студент")]
+		public string FullName
+		{
+			get => $"{LastName} {FirstName}";
+		}
 
 		//Navigation properties:
 		public ICollection<Enrollment> Enrollments { get; set; }
